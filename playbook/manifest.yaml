@@ -1,0 +1,119 @@
+name: ethusdt-bbw-rsi-cci-reversion
+display_name: "ETHUSDT BBW RSI CCI Reversion"
+version: "0.3.2"
+description: "Configurable ETHUSDT Bollinger mean-reversion strategy with dual-timeframe Supertrend confirmation"
+long_description: |
+  This Playbook is a two-sided mean-reversion strategy for ETH perpetual futures. Its thesis is that unusually stretched price moves can create temporary dislocations when volatility structure, price location, momentum, trend context, and a commodity-channel oscillator all agree. It aims to identify exhaustion rather than chase continuation, so bullish trades fade deeply oversold weakness while bearish trades fade strongly overbought strength.
+
+  Entry uses a six-observation vote covering volatility structure, band location, momentum, moving-average context, a commodity-channel oscillator, and base-timeframe Supertrend direction. At least five observations must agree. The higher-timeframe Supertrend remains a mandatory directional filter, so long entries require a bullish higher-timeframe regime and short entries require a bearish one.
+
+  Exits combine symmetric protective levels with signal reversal. A take-profit closes exposure after a favorable move of the configured size, while a stop-loss closes it after an equally sized adverse move, preserving an even reward-to-risk target before fees. If neither protective level is reached, a complete opposite setup closes the old direction and reverses it. This prevents positions from waiting indefinitely for the rare mirrored entry pattern.
+
+  Subscribers can adjust the chart interval, initial capital assumption, margin budget, balance share per order, leverage, per-order notional ceiling, and protective exit distances. The defaults preserve the original five-minute sizing and symmetric protective-exit profile. Backtest return and drawdown are reported against initial capital rather than the smaller margin allocation.
+
+  The main risk is catching a falling market too early or shorting a persistent rally too soon. Mean reversion can underperform during strong trends, liquidation cascades, news shocks, thin liquidity, and periods when price stays outside a volatility band for an extended time. Very high leverage can cause liquidation before the protective stop is reached, and bar-based replay may not reproduce that event. Fees, slippage, and funding further reduce results, and historical performance does not guarantee live profitability; users can lose money in unsuitable regimes.
+market_type: contract
+trading_symbols: ["ETHUSDT"]
+output_kind: trade_strategy
+tags: ["mean-reversion", "bollinger", "rsi", "cci", "eth", "contract"]
+
+decision_mode: deterministic
+backtest_support: full
+runtime_profile: deterministic
+execution_mode: follow_trade
+follow_trade_supported: true
+
+strategy_config:
+  trading_symbols: ["ETHUSDT"]
+  interval: "5m"
+  bbw_fast_period: 10
+  bbw_slow_period: 14
+  bbw_stddev: 2.0
+  bollinger_period: 14
+  bollinger_stddev: 2.0
+  bollinger_ma_type: 2
+  rsi_period: 14
+  rsi_oversold: 30.0
+  rsi_overbought: 70.0
+  ema_fast_period: 12
+  ema_slow_period: 48
+  cci_period: 14
+  cci_long_threshold: -90.0
+  cci_short_threshold: 90.0
+  supertrend_5m_period: 10
+  supertrend_5m_multiplier: 3.0
+  supertrend_15m_period: 10
+  supertrend_15m_multiplier: 3.0
+  long_threshold: 5
+  short_threshold: 5
+  close_long_threshold: 0
+  close_short_threshold: 0
+  conflict_resolution: "stronger"
+  close_conflict_resolution: "none"
+  source_position_filters: [105, 344]
+  take_profit_pct: 1.6
+  stop_loss_pct: 1.6
+  leverage: 50
+  initial_capital_usdt: 100.0
+  margin_budget: "5"
+  order_balance_pct: 100.0
+  order_notional_usdt: 250.0
+  min_open_notional_usdt: 5.0
+  position_mode: "netting"
+  reverse_on_opposite: true
+  backtest_days: 30
+
+user_config_schema:
+  interval:
+    type: string
+    default: "5m"
+    options: ["5m", "15m"]
+    aliases:
+      five-minute: "5m"
+      fifteen-minute: "15m"
+    label: "Chart interval"
+  initial_capital_usdt:
+    type: number
+    default: 100.0
+    min: 10.0
+    max: 1000000.0
+    label: "Initial capital (USDT)"
+  margin_budget:
+    type: string
+    default: "5"
+    pattern: "^[0-9]+(\\.[0-9]+)?$"
+    label: "Margin budget (USDT)"
+  order_balance_pct:
+    type: number
+    default: 100.0
+    min: 0.01
+    max: 100.0
+    label: "Order balance share (%)"
+  leverage:
+    type: integer
+    default: 50
+    min: 1
+    max: 150
+    aliases:
+      1x: 1
+      50x: 50
+      125x: 125
+    label: "Leverage"
+  order_notional_usdt:
+    type: number
+    default: 250.0
+    min: 5.0
+    max: 1000000.0
+    label: "Per-order notional cap (USDT)"
+  take_profit_pct:
+    type: number
+    default: 1.6
+    min: 0.05
+    max: 50.0
+    label: "Take-profit distance (%)"
+  stop_loss_pct:
+    type: number
+    default: 1.6
+    min: 0.05
+    max: 50.0
+    label: "Stop-loss distance (%)"

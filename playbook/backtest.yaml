@@ -1,0 +1,58 @@
+venue:
+  name: BITGET
+  account_type: MARGIN
+  oms_type: NETTING
+  starting_balances:
+    - amount: 100000
+      currency: USDT
+
+strategy:
+  module: strategy
+  class: BbwRsiCciReversionStrategy
+  config_class: BbwRsiCciReversionStrategyConfig
+  config:
+    order_id_tag: "001"
+    bbw_fast_period: 10
+    bbw_slow_period: 14
+    bbw_stddev: 2.0
+    bollinger_period: 14
+    bollinger_stddev: 2.0
+    bollinger_ma_type: 2
+    rsi_period: 14
+    rsi_oversold: 30.0
+    rsi_overbought: 70.0
+    ema_fast_period: 12
+    ema_slow_period: 48
+    cci_period: 14
+    cci_long_threshold: -90.0
+    cci_short_threshold: 90.0
+    supertrend_5m_period: 10
+    supertrend_5m_multiplier: 3.0
+    supertrend_15m_period: 10
+    supertrend_15m_multiplier: 3.0
+    long_threshold: 5
+    short_threshold: 5
+    take_profit_pct: 1.6
+    stop_loss_pct: 1.6
+    leverage: 50
+    initial_capital_usdt: 100.0
+    margin_budget: "5"
+    order_balance_pct: 100.0
+    order_notional_usdt: 250.0
+    min_open_notional_usdt: 5.0
+
+instrument:
+  id: ETHUSDT.BITGET
+  kind: perpetual
+  raw_symbol: ETHUSDT
+  base_currency: ETH
+  quote_currency: USDT
+  settlement_currency: USDT
+  price_precision: 2
+  size_precision: 2
+  price_increment: "0.01"
+  size_increment: "0.01"
+  lot_size: "0.01"
+  maker_fee: "0.0002"
+  taker_fee: "0.0006"
+  bar_type: ETHUSDT.BITGET-5-MINUTE-LAST-EXTERNAL
